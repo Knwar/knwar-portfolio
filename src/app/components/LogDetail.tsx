@@ -7,8 +7,8 @@ import { Navigation } from './Navigation';
 import { Footer } from './Footer';
 import { PortableText } from '@portabletext/react';
 import { ArrowLeft, Twitter, Linkedin, Copy } from 'lucide-react';
-import { SEOHead } from './SEOHead';
-import { StructuredData, buildArticleSchema } from './StructuredData';
+import { SEOHead, BASE_URL } from './SEOHead';
+import { StructuredData, buildArticleSchema, BreadcrumbLd } from './StructuredData';
 import { Tag } from './Tag';
 
 interface RelatedPost {
@@ -102,6 +102,13 @@ export function LogDetail() {
           datePublished: log.publishedAt,
           image: logImageUrl,
         })}
+      />
+      <BreadcrumbLd
+        items={[
+          { name: 'Home', url: `${BASE_URL}/` },
+          { name: 'Logs', url: `${BASE_URL}/logs` },
+          { name: log.title, url: `${BASE_URL}/log/${slug}` },
+        ]}
       />
       <header>
         <Navigation />

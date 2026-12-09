@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect } from 'react';
 
-const BASE_URL = 'https://knwar.com';
+export const BASE_URL = 'https://knwar.com';
 /** Share image used when a page passes no ogImage of its own. */
 const DEFAULT_OG_IMAGE = `${BASE_URL}/og-default.png`;
 
