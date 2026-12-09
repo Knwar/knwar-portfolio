@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { urlFor } from '../../sanity/client';
+import { sanityImg, imgLoading } from '../../sanity/client';
 import {
   Carousel,
   CarouselContent,
@@ -63,10 +63,11 @@ export function ProjectGallery({
               >
                 <div className="relative overflow-hidden border border-hairline bg-paper-2 transition-colors duration-300 group-hover:border-ink">
                   <img
-                    src={urlFor(img).width(540).quality(85).url()}
+                    {...sanityImg(img, { widths: [270, 540, 810], quality: 85 })}
+                    sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, (min-width: 640px) 40vw, 55vw"
                     alt={`${title} screenshot ${i + 1}`}
                     className="w-full h-auto object-contain aspect-[9/20]"
-                    loading={i === 0 ? 'eager' : 'lazy'}
+                    {...imgLoading(i === 0)}
                   />
                 </div>
               </button>

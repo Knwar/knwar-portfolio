@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { urlFor } from '../../sanity/client';
+import { urlFor, sanityImg, imgLoading } from '../../sanity/client';
 import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { formatLongDate } from '../../sanity/format';
 import { POST_BY_SLUG_QUERY } from '../../sanity/queries';
@@ -37,6 +37,9 @@ interface LogDetailData {
   keywords?: string[]; // Note: schema has 'focusKeyword' string, array not yet in query/schema fully
 }
 
+// The article column is max-w-[720px].
+const ARTICLE_SIZES = '(min-width: 768px) 720px, 100vw';
+
 const ptComponents = {
   types: {
     image: ({ value }: any) => {
@@ -45,9 +48,11 @@ const ptComponents = {
       }
       return (
         <img
-          src={urlFor(value).fit('max').auto('format').url()}
+          {...sanityImg(value, { widths: [400, 800, 1200] })}
+          sizes={ARTICLE_SIZES}
           alt={value.alt || 'Log image'}
-          className="my-8 w-full border border-hairline"
+          className="my-8 w-full h-auto border border-hairline"
+          {...imgLoading(false)}
         />
       );
     },
@@ -145,9 +150,11 @@ export function LogDetail() {
           {log.mainImage && (
             <div className="mb-10">
               <img
-                src={urlFor(log.mainImage).width(1200).height(675).url()}
+                {...sanityImg(log.mainImage, { widths: [400, 800, 1200], ratio: 16 / 9 })}
+                sizes={ARTICLE_SIZES}
                 alt={log.title}
-                className="w-full aspect-video object-cover border border-hairline"
+                className="w-full h-auto aspect-video object-cover border border-hairline"
+                {...imgLoading(true)}
               />
             </div>
           )}

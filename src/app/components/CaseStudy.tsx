@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { urlFor } from '../../sanity/client';
+import { urlFor, sanityImg } from '../../sanity/client';
 import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECT_BY_SLUG_QUERY, PROJECTS_QUERY } from '../../sanity/queries';
 import { Navigation } from './Navigation';
@@ -331,9 +331,10 @@ export function CaseStudy() {
             onClick={(e) => e.stopPropagation()}
           >
             <img
-              src={urlFor(project.gallery[lightboxIndex]).width(1600).quality(90).url()}
+              {...sanityImg(project.gallery[lightboxIndex], { widths: [800, 1600], quality: 90 })}
+              sizes="100vw"
               alt={`${project.title} screenshot ${lightboxIndex + 1}`}
-              className="max-w-full max-h-[85vh] object-contain shadow-2xl animate-[fadeIn_0.2s_ease-out]"
+              className="w-auto h-auto max-w-full max-h-[85vh] object-contain shadow-2xl animate-[fadeIn_0.2s_ease-out]"
             />
           </div>
 
