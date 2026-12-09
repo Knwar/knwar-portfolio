@@ -25,7 +25,7 @@ export const homepageSchema = {
       url: 'https://knwar.com',
       jobTitle: 'Mobile Developer & Engineer',
       description:
-        'Mobile developer with 10+ years of experience shipping Flutter, Swift, Node.js and full-stack projects.',
+        'Mobile developer with 12+ years of experience shipping Flutter, Swift, Node.js and full-stack projects.',
       knowsAbout: ['Flutter', 'Dart', 'Swift', 'Node.js', 'Python', 'React', 'AWS', 'Firebase'],
       sameAs: [
         'https://github.com/knwar',
@@ -40,7 +40,7 @@ export const homepageSchema = {
       name: 'Knwar Portfolio',
       url: 'https://knwar.com',
       description:
-        'Portfolio showcasing 10+ years of shipped mobile and full-stack projects.',
+        'Portfolio showcasing 12+ years of shipped mobile and full-stack projects.',
     },
   ],
 };

@@ -68,7 +68,7 @@ function HomePage() {
     <>
       <SEOHead
         title="Knwar — I Ship Apps | Flutter & AI Developer"
-        description="Ten years of shipping Flutter, Swift & full-stack apps — built in public, broken down with zero fluff. Case studies, dev logs and engineering that ships."
+        description="12+ years of shipping Flutter, Swift & full-stack apps — built in public, broken down with zero fluff. Case studies, dev logs and engineering that ships."
         canonicalPath="/"
       />
       <StructuredData data={homepageSchema} />

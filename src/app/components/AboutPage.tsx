@@ -16,6 +16,7 @@ export function AboutPage() {
                 <Navigation />
             </header>
             <main className="bg-paper text-ink min-h-screen pt-16">
+                <h1 className="sr-only">About Knwar — Mobile Developer &amp; Engineer</h1>
                 <About />
                 <TechStack />
             </main>

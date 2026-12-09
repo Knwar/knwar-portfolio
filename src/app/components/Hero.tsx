@@ -45,7 +45,7 @@ export function Hero() {
 
         {/* Sub copy */}
         <p className="font-sans text-base md:text-lg leading-relaxed text-ink-muted max-w-2xl mx-auto mt-8">
-          Mobile developer. Ten years of Flutter, Swift and full-stack work —
+          Mobile developer. 12+ years of Flutter, Swift and full-stack work —
           shipped, not shelved. I build in public and break down exactly how.
         </p>
 
