@@ -1,4 +1,4 @@
-import { urlFor } from '../../sanity/client';
+import { sanityImg, imgLoading } from '../../sanity/client';
 import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECTS_QUERY } from '../../sanity/queries';
 import { Link } from 'react-router-dom';
@@ -16,7 +16,21 @@ export interface Project {
   githubUrl?: string;
 }
 
-export function ProjectCard({ project, index, className = '' }: { project: Project; index: number; className?: string }) {
+export function ProjectCard({
+  project,
+  index,
+  className = '',
+  sizes,
+  priority = false,
+}: {
+  project: Project;
+  index: number;
+  className?: string;
+  /** `sizes` for the image; must match the layout the card is placed in. */
+  sizes: string;
+  /** The page's first image: fetchpriority="high" and no lazy loading. */
+  priority?: boolean;
+}) {
   const number = String(index + 1).padStart(2, '0');
   const year = project.publishedAt ? new Date(project.publishedAt).getUTCFullYear() : null;
   const meta = [year, project.platform].filter(Boolean).join(' // ');
@@ -34,10 +48,11 @@ export function ProjectCard({ project, index, className = '' }: { project: Proje
       <div className="relative border-b border-hairline overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
         {project.mainImage && (
           <img
-            src={urlFor(project.mainImage).width(900).height(675).url()}
+            {...sanityImg(project.mainImage, { widths: [400, 800, 1200], ratio: 4 / 3 })}
+            sizes={sizes}
             alt={project.title}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            loading={index === 0 ? 'eager' : 'lazy'}
+            {...imgLoading(priority)}
           />
         )}
         <span
@@ -113,6 +128,7 @@ export function ProjectGrid() {
                 key={project._id}
                 project={project}
                 index={i}
+                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 45vw, (min-width: 640px) 60vw, 85vw"
                 className="snap-start flex-none w-[85%] sm:w-[60%] md:w-[45%] lg:w-[calc((100%-4rem)/3)]"
               />
             ))}

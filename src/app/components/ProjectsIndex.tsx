@@ -39,7 +39,13 @@ export function ProjectsIndex() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {projects.map((project, i) => (
-                <ProjectCard key={project._id} project={project} index={i} />
+                <ProjectCard
+                  key={project._id}
+                  project={project}
+                  index={i}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  priority={i === 0}
+                />
               ))}
             </div>
           )}

@@ -10,7 +10,11 @@ export function About() {
           {/* Portrait + quick specs */}
           <div className="md:col-span-4">
             <img
-              src="/about-portrait.jpg"
+              src="/images/about-portrait-800.webp"
+              srcSet="/images/about-portrait-400.webp 400w, /images/about-portrait-800.webp 800w"
+              sizes="(min-width: 768px) 400px, 100vw"
+              width={800}
+              height={1000}
               alt="Knwar — Mobile Developer"
               loading="lazy"
               decoding="async"

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
-import { urlFor } from '../../sanity/client';
+import { sanityImg, imgLoading } from '../../sanity/client';
 import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { formatLogDate } from '../../sanity/format';
 import { POSTS_QUERY } from '../../sanity/queries';
@@ -73,7 +73,7 @@ export function LogsIndex() {
             <>
               {/* Logs List */}
               <ul className="list-none p-0 m-0 border-t border-hairline">
-                {logEntries.map((entry) => (
+                {logEntries.map((entry, i) => (
                   <li
                     key={entry.id}
                     onClick={() => handleLogClick(entry.link)}
@@ -89,9 +89,11 @@ export function LogsIndex() {
                       >
                         {entry.thumbnail && (
                           <img
-                            src={urlFor(entry.thumbnail).width(320).height(180).url()}
+                            {...sanityImg(entry.thumbnail, { widths: [160, 320, 480], ratio: 16 / 9 })}
+                            sizes="(min-width: 768px) 160px, 100vw"
                             alt={entry.thumbnailAlt}
                             className="w-full h-full object-cover"
+                            {...imgLoading(i === 0)}
                           />
                         )}
                       </div>
@@ -154,9 +156,11 @@ export function LogsIndex() {
                           >
                             {entry.thumbnail && (
                               <img
-                                src={urlFor(entry.thumbnail).width(560).height(315).url()}
+                                {...sanityImg(entry.thumbnail, { widths: [280, 560, 840], ratio: 16 / 9 })}
+                                sizes="280px"
                                 alt={entry.thumbnailAlt}
                                 className="w-full h-full object-cover"
+                                {...imgLoading(false)}
                               />
                             )}
                           </div>
