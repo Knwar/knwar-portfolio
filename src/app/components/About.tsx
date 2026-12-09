@@ -12,6 +12,8 @@ export function About() {
             <img
               src="/about-portrait.jpg"
               alt="Knwar — Mobile Developer"
+              loading="lazy"
+              decoding="async"
               className="w-full border border-hairline object-cover grayscale hover:grayscale-0 transition-all duration-500"
               style={{ aspectRatio: '4 / 5' }}
             />
