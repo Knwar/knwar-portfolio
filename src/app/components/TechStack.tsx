@@ -1,8 +1,25 @@
 import { SectionHeader } from './SectionHeader';
-import { techIcons as stack } from './techIcons';
 
-// Icons are inline SVGs in their brand colours (see techIcons.ts), so the
-// section makes no requests to an icon CDN.
+// Brand icons are SVG files served from the site (public/icons/tech, see the
+// README there), not an icon CDN. Files rather than inline SVG so their path
+// data (about 22 KB) stays out of the home page's JavaScript.
+const stack = [
+  { name: 'Flutter', icon: 'flutter' },
+  { name: 'Dart', icon: 'dart' },
+  { name: 'Swift', icon: 'swift' },
+  { name: 'Node.js', icon: 'node-js' },
+  { name: 'Express', icon: 'express' },
+  { name: 'MySQL', icon: 'mysql' },
+  { name: 'PostgreSQL', icon: 'postgresql' },
+  { name: 'MongoDB', icon: 'mongodb' },
+  { name: 'Firebase', icon: 'firebase' },
+  { name: 'Supabase', icon: 'supabase' },
+  { name: 'React', icon: 'react' },
+  { name: 'Vue', icon: 'vue' },
+  { name: 'AWS', icon: 'aws' },
+  { name: 'Google Cloud', icon: 'google-cloud' },
+];
+
 export function TechStack() {
   return (
     <section id="tech-stack" className="py-8 md:py-12 bg-paper text-ink">
@@ -16,18 +33,16 @@ export function TechStack() {
               key={tech.name}
               className="group flex flex-col items-center justify-center gap-3"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
+              <img
+                src={`/icons/tech/${tech.icon}.svg`}
+                alt=""
+                aria-hidden
                 width={64}
                 height={64}
-                fill={tech.color}
-                aria-hidden="true"
-                focusable="false"
+                loading="lazy"
+                decoding="async"
                 className="w-12 h-12 md:w-16 md:h-16 transition-transform duration-300 group-hover:scale-110"
-              >
-                <path d={tech.path} />
-              </svg>
+              />
               <span className="font-mono font-bold text-[11px] tracking-wider uppercase text-ink-muted group-hover:text-ink transition-colors text-center">
                 {tech.name}
               </span>
