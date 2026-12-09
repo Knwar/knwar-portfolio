@@ -23,7 +23,8 @@ export function renderHeadTags(p: SEOHeadProps): string {
     `<title>${esc(fullTitle)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
     `<meta name="robots" content="${p.noIndex ? 'noindex, nofollow' : 'index, follow'}" />`,
-    `<link rel="canonical" href="${esc(url)}" />`,
+    // No canonical on noindex pages (e.g. 404): it would point at the home page.
+    ...(p.noIndex ? [] : [`<link rel="canonical" href="${esc(url)}" />`]),
     `<meta property="og:title" content="${esc(fullTitle)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
@@ -107,12 +108,17 @@ export function SEOHead({
 
     // Canonical URL
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
+    if (noIndex) {
+      // No canonical on noindex pages (e.g. 404).
+      canonical?.remove();
+    } else {
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute('href', canonicalUrl);
     }
-    canonical.setAttribute('href', canonicalUrl);
 
     // Cleanup: reset to defaults when component unmounts
     return () => {

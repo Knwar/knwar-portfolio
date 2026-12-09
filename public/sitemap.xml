@@ -3,26 +3,18 @@
   <url>
     <loc>https://knwar.com/</loc>
     <lastmod>2026-03-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://knwar.com/about</loc>
     <lastmod>2026-03-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://knwar.com/projects</loc>
     <lastmod>2026-03-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://knwar.com/logs</loc>
     <lastmod>2026-03-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
   </url>
   <!-- Dynamic project and log pages are served by Sanity CMS.
        For full dynamic sitemap generation, integrate with a build-time
