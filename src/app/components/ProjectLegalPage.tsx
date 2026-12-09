@@ -22,7 +22,8 @@ const PAGE_TYPES: Record<string, { field: keyof Pick<ProjectLegalData, 'privacyP
 
 const ptComponents = {
   block: {
-    h1: ({ children }: any) => <h1 className="text-3xl font-bold mt-10 mb-4 font-mono">{children}</h1>,
+    // Content h1s render as h2: the page title is the page's only h1.
+    h1: ({ children }: any) => <h2 className="text-3xl font-bold mt-10 mb-4 font-mono">{children}</h2>,
     h2: ({ children }: any) => <h2 className="text-2xl font-bold mt-8 mb-4 font-mono">{children}</h2>,
     h3: ({ children }: any) => <h3 className="text-xl font-bold mt-6 mb-3 font-mono">{children}</h3>,
     h4: ({ children }: any) => <h4 className="text-lg font-bold mt-5 mb-2 font-mono">{children}</h4>,

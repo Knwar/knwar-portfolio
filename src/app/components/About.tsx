@@ -43,7 +43,7 @@ export function About() {
           {/* Copy */}
           <div className="md:col-span-7 md:col-start-6">
             <p className="font-sans text-xl md:text-2xl leading-relaxed text-ink mb-6">
-              Twelve years in the trenches of mobile development. Flutter is my
+              12+ years in the trenches of mobile development. Flutter is my
               weapon of choice — one codebase, two platforms,{' '}
               <span className="text-ink-muted">zero compromise on speed or design.</span>
             </p>
