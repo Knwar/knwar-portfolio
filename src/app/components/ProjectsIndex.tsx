@@ -2,8 +2,11 @@ import { Navigation } from './Navigation';
 import { Footer } from './Footer';
 import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECTS_QUERY } from '../../sanity/queries';
-import { SEOHead } from './SEOHead';
+import { SEOHead, BASE_URL } from './SEOHead';
+import { CollectionLd } from './StructuredData';
 import { ProjectCard, Project } from './ProjectGrid';
+
+const PAGE_TITLE = 'Projects — Shipped Apps & Case Studies | Knwar';
 
 export function ProjectsIndex() {
   const { data, loading } = useSanityQuery<Project[]>(PROJECTS_QUERY);
@@ -12,9 +15,14 @@ export function ProjectsIndex() {
   return (
     <>
       <SEOHead
-        title="Projects — Shipped Apps & Case Studies | Knwar"
+        title={PAGE_TITLE}
         description="All shipped projects and case studies — Flutter, Swift and full-stack apps built by Knwar."
         canonicalPath="/projects"
+      />
+      <CollectionLd
+        name={PAGE_TITLE}
+        url={`${BASE_URL}/projects`}
+        items={projects.map((p) => ({ name: p.title, url: `${BASE_URL}/project/${p.slug}` }))}
       />
       <header>
         <Navigation />

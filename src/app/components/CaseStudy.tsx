@@ -6,8 +6,8 @@ import { PROJECT_BY_SLUG_QUERY, PROJECTS_QUERY } from '../../sanity/queries';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
 import { PortableText } from '@portabletext/react';
-import { SEOHead } from './SEOHead';
-import { StructuredData, buildProjectSchema } from './StructuredData';
+import { SEOHead, BASE_URL } from './SEOHead';
+import { SoftwareAppLd, BreadcrumbLd } from './StructuredData';
 import { lazyWithPreload } from '../lazyWithPreload';
 
 // The screenshot carousel (embla) is its own chunk. App.tsx preloads it together
@@ -109,6 +109,7 @@ export function CaseStudy() {
   const projectImageUrl = project.mainImage ? urlFor(project.mainImage).width(1200).url() : undefined;
   const projectDescription =
     project.summary || project.tags?.join(', ') || `Case study: ${project.title}`;
+  const projectUrl = `${BASE_URL}/project/${slug}`;
 
   return (
     <div className="bg-paper min-h-screen text-ink">
@@ -119,15 +120,20 @@ export function CaseStudy() {
         ogImage={projectImageUrl}
         ogType="article"
       />
-      <StructuredData
-        data={buildProjectSchema({
-          title: project.title,
-          description: projectDescription,
-          url: `https://knwar.com/project/${slug}`,
-          techStack: project.tags,
-          datePublished: project.publishedAt,
-          image: projectImageUrl,
-        })}
+      <SoftwareAppLd
+        name={project.title}
+        description={projectDescription}
+        url={projectUrl}
+        operatingSystem={project.platform}
+        image={projectImageUrl}
+        datePublished={project.publishedAt}
+      />
+      <BreadcrumbLd
+        items={[
+          { name: 'Home', url: `${BASE_URL}/` },
+          { name: 'Projects', url: `${BASE_URL}/projects` },
+          { name: project.title, url: projectUrl },
+        ]}
       />
       <header>
         <Navigation />

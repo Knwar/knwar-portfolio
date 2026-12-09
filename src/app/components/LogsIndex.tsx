@@ -6,7 +6,10 @@ import { sanityImg, imgLoading } from '../../sanity/client';
 import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { formatLogDate } from '../../sanity/format';
 import { POSTS_QUERY } from '../../sanity/queries';
-import { SEOHead } from './SEOHead';
+import { SEOHead, BASE_URL } from './SEOHead';
+import { CollectionLd } from './StructuredData';
+
+const PAGE_TITLE = 'Logs — Technical Articles & Tutorials | Knwar';
 import { Tag } from './Tag';
 
 interface LogIndexEntry {
@@ -45,9 +48,14 @@ export function LogsIndex() {
   return (
     <>
       <SEOHead
-        title="Logs — Technical Articles & Tutorials | Knwar"
+        title={PAGE_TITLE}
         description="Technical articles and video tutorials on Flutter, mobile development, architecture patterns, and engineering practices by Knwar."
         canonicalPath="/logs"
+      />
+      <CollectionLd
+        name={PAGE_TITLE}
+        url={`${BASE_URL}/logs`}
+        items={logEntries.map((e) => ({ name: e.title, url: `${BASE_URL}${e.link}` }))}
       />
       <header>
         <Navigation />

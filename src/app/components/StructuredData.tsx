@@ -76,30 +76,91 @@ export function buildArticleSchema(params: {
   };
 }
 
-// Builder for project/case study pages
-export function buildProjectSchema(params: {
-  title: string;
+/**
+ * One ld+json script holding one object. `<` is escaped so a CMS string
+ * containing "</script>" cannot close the tag early.
+ */
+function JsonLd({ data }: StructuredDataProps) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+    />
+  );
+}
+
+const CREATOR = { '@type': 'Person', name: 'Knwar', url: 'https://knwar.com' };
+
+// Project/case study pages: one SoftwareApplication per page.
+export function SoftwareAppLd(props: {
+  name: string;
   description: string;
   url: string;
-  techStack?: string[];
-  datePublished?: string;
+  operatingSystem?: string;
   image?: string;
+  datePublished?: string;
 }) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name: params.title,
-    description: params.description,
-    url: params.url,
-    ...(params.datePublished && { dateCreated: params.datePublished }),
-    ...(params.image && { image: params.image }),
-    ...(params.techStack && {
-      keywords: params.techStack.join(', '),
-    }),
-    creator: {
-      '@type': 'Person',
-      name: 'Knwar',
-      url: 'https://knwar.com',
-    },
-  };
+  return (
+    <JsonLd
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: props.name,
+        description: props.description,
+        applicationCategory: 'MobileApplication',
+        ...(props.operatingSystem && { operatingSystem: props.operatingSystem }),
+        url: props.url,
+        ...(props.image && { image: props.image }),
+        ...(props.datePublished && { datePublished: props.datePublished }),
+        creator: CREATOR,
+      }}
+    />
+  );
+}
+
+export interface LdLink {
+  name: string;
+  url: string;
+}
+
+// Breadcrumb trail, first item first (Home > Section > Page).
+export function BreadcrumbLd({ items }: { items: LdLink[] }) {
+  return (
+    <JsonLd
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((it, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: it.name,
+          item: it.url,
+        })),
+      }}
+    />
+  );
+}
+
+// List pages (/projects, /logs). Renders nothing when the list is empty.
+export function CollectionLd(props: { name: string; url: string; items: LdLink[] }) {
+  if (props.items.length === 0) return null;
+  return (
+    <JsonLd
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: props.name,
+        url: props.url,
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: props.items.map((it, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: it.url,
+            name: it.name,
+          })),
+        },
+      }}
+    />
+  );
 }
