@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
-import { client, urlFor } from '../../sanity/client';
+import { urlFor } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
+import { formatLogDate } from '../../sanity/format';
 import { POSTS_QUERY } from '../../sanity/queries';
 import { SEOHead } from './SEOHead';
 import { Tag } from './Tag';
@@ -20,30 +22,21 @@ interface LogIndexEntry {
 
 export function LogsIndex() {
   const navigate = useNavigate();
-  const [logEntries, setLogEntries] = useState<LogIndexEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    client.fetch(POSTS_QUERY)
-      .then((data) => {
-        const mappedLogs = data.map((post: any) => ({
-          id: post._id,
-          date: post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-CA').replace(/-/g, '.') : '',
-          category: post.type ? post.type.toUpperCase() : 'ARTICLE',
-          title: post.title,
-          snippet: post.excerpt || '',
-          thumbnailAlt: post.mainImage?.alt || post.title,
-          link: `/log/${post.slug}`,
-          thumbnail: post.mainImage
-        }));
-        setLogEntries(mappedLogs);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error('Sanity fetch error:', error);
-        setLoading(false);
-      });
-  }, []);
+  const { data, loading } = useSanityQuery<any[]>(POSTS_QUERY);
+  const logEntries: LogIndexEntry[] = useMemo(
+    () =>
+      (data ?? []).map((post: any) => ({
+        id: post._id,
+        date: formatLogDate(post.publishedAt),
+        category: post.type ? post.type.toUpperCase() : 'ARTICLE',
+        title: post.title,
+        snippet: post.excerpt || '',
+        thumbnailAlt: post.mainImage?.alt || post.title,
+        link: `/log/${post.slug}`,
+        thumbnail: post.mainImage,
+      })),
+    [data],
+  );
 
   const handleLogClick = (link: string) => {
     navigate(link);
@@ -115,7 +108,9 @@ export function LogsIndex() {
 
                       {/* Middle: Title */}
                       <h3 className="m-0 font-sans font-medium text-lg md:text-xl leading-snug group-hover:text-brand transition-colors">
-                        {entry.title}
+                        <Link to={entry.link} onClick={(e) => e.stopPropagation()}>
+                          {entry.title}
+                        </Link>
                       </h3>
 
                       {/* Bottom: Snippet */}
@@ -180,7 +175,9 @@ export function LogsIndex() {
                               className="mb-2 line-clamp-2 font-sans font-medium text-base leading-snug"
                               style={{ minHeight: '44px' }}
                             >
-                              {entry.title}
+                              <Link to={entry.link} onClick={(e) => e.stopPropagation()}>
+                                {entry.title}
+                              </Link>
                             </h3>
 
                             {/* Snippet */}

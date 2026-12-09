@@ -1,26 +1,13 @@
-import { useState, useEffect } from 'react';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
-import { client } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECTS_QUERY } from '../../sanity/queries';
 import { SEOHead } from './SEOHead';
 import { ProjectCard, Project } from './ProjectGrid';
 
 export function ProjectsIndex() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    client.fetch(PROJECTS_QUERY)
-      .then((data) => {
-        setProjects(data);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error('Sanity fetch error:', error);
-        setLoading(false);
-      });
-  }, []);
+  const { data, loading } = useSanityQuery<Project[]>(PROJECTS_QUERY);
+  const projects = data ?? [];
 
   return (
     <>

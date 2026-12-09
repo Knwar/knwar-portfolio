@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { client, urlFor } from '../../sanity/client';
+import { urlFor } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
+import { formatLongDate } from '../../sanity/format';
 import { POST_BY_SLUG_QUERY } from '../../sanity/queries';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
@@ -67,22 +68,12 @@ const ptComponents = {
 
 export function LogDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const [log, setLog] = useState<LogDetailData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (slug) {
-      client.fetch(POST_BY_SLUG_QUERY, { slug })
-        .then((data) => {
-          setLog(data);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.error(err);
-          setLoading(false);
-        });
-    }
-  }, [slug]);
+  const { data: logData, loading } = useSanityQuery<LogDetailData | null>(
+    POST_BY_SLUG_QUERY,
+    { slug },
+    !!slug,
+  );
+  const log = logData ?? null;
 
   if (loading) return <div className="min-h-screen bg-paper text-ink flex items-center justify-center font-mono">Loading...</div>;
   if (!log) return <div className="min-h-screen bg-paper text-ink flex items-center justify-center font-mono">Log not found.</div>;
@@ -121,7 +112,7 @@ export function LogDetail() {
             </Link>
 
             <div className="flex flex-wrap gap-3 items-center mb-5 text-xs font-mono text-ink-muted">
-              <span>{log.publishedAt ? new Date(log.publishedAt).toLocaleDateString() : ''}</span>
+              <span>{formatLongDate(log.publishedAt)}</span>
               {log.readTime && (
                 <>
                   <span>//</span>
@@ -218,7 +209,7 @@ export function LogDetail() {
                   <Link key={post._id} to={`/log/${post.slug}`} className="block group border-b border-hairline py-3">
                     <div className="flex justify-between items-baseline gap-4">
                       <h4 className="font-sans text-base group-hover:text-brand transition-colors">{post.title}</h4>
-                      <span className="font-mono text-xs text-ink-muted flex-shrink-0">{new Date(post.publishedAt).toLocaleDateString()}</span>
+                      <span className="font-mono text-xs text-ink-muted flex-shrink-0">{formatLongDate(post.publishedAt)}</span>
                     </div>
                   </Link>
                 ))}

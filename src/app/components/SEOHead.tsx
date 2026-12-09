@@ -1,8 +1,41 @@
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 
 const BASE_URL = 'https://knwar.com';
 
-interface SEOHeadProps {
+/**
+ * Build-time only: the prerenderer provides a holder here; SEOHead writes its
+ * props into it during the server render, and `renderHeadTags` turns them into
+ * the <title>/<meta>/<link> tags that go into the static HTML.
+ */
+export const SEOCollectorContext = createContext<{ seo: SEOHeadProps | null } | null>(null);
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export function renderHeadTags(p: SEOHeadProps): string {
+  const fullTitle = p.title.includes('Knwar') ? p.title : `${p.title} | Knwar`;
+  const url = `${BASE_URL}${p.canonicalPath ?? '/'}`;
+  const description = p.description;
+  const tags = [
+    `<title>${esc(fullTitle)}</title>`,
+    `<meta name="description" content="${esc(description)}" />`,
+    `<meta name="robots" content="${p.noIndex ? 'noindex, nofollow' : 'index, follow'}" />`,
+    `<link rel="canonical" href="${esc(url)}" />`,
+    `<meta property="og:title" content="${esc(fullTitle)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:url" content="${esc(url)}" />`,
+    `<meta property="og:type" content="${p.ogType ?? 'website'}" />`,
+    ...(p.ogImage ? [`<meta property="og:image" content="${esc(p.ogImage)}" />`] : []),
+    `<meta name="twitter:card" content="${p.twitterCard ?? 'summary_large_image'}" />`,
+    `<meta name="twitter:title" content="${esc(fullTitle)}" />`,
+    `<meta name="twitter:description" content="${esc(description)}" />`,
+    `<meta name="twitter:url" content="${esc(url)}" />`,
+    ...(p.ogImage ? [`<meta name="twitter:image" content="${esc(p.ogImage)}" />`] : []),
+  ];
+  return tags.join('\n    ');
+}
+
+export interface SEOHeadProps {
   title: string;
   description: string;
   canonicalPath?: string;
@@ -27,6 +60,11 @@ export function SEOHead({
   twitterCard = 'summary_large_image',
   noIndex = false,
 }: SEOHeadProps) {
+  const collector = useContext(SEOCollectorContext);
+  if (collector) {
+    collector.seo = { title, description, canonicalPath, ogImage, ogType, twitterCard, noIndex };
+  }
+
   useEffect(() => {
     const fullTitle = title.includes('Knwar') ? title : `${title} | Knwar`;
     const canonicalUrl = `${BASE_URL}${canonicalPath}`;

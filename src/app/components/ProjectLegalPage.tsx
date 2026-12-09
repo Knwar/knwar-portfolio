@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { client } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECT_LEGAL_QUERY } from '../../sanity/queries';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
@@ -56,26 +55,13 @@ const ptComponents = {
 
 export function ProjectLegalPage() {
   const { slug, pageType } = useParams<{ slug: string; pageType: string }>();
-  const [data, setData] = useState<ProjectLegalData | null>(null);
-  const [loading, setLoading] = useState(true);
-
   const pageConfig = pageType ? PAGE_TYPES[pageType] : undefined;
-
-  useEffect(() => {
-    if (slug && pageConfig) {
-      client.fetch(PROJECT_LEGAL_QUERY, { slug })
-        .then((result) => {
-          setData(result);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.error(err);
-          setLoading(false);
-        });
-    } else {
-      setLoading(false);
-    }
-  }, [slug, pageConfig]);
+  const { data: legalData, loading } = useSanityQuery<ProjectLegalData | null>(
+    PROJECT_LEGAL_QUERY,
+    { slug },
+    !!(slug && pageConfig),
+  );
+  const data = legalData ?? null;
 
   // Invalid page type (not privacy-policy or terms-of-use)
   if (!pageConfig) {

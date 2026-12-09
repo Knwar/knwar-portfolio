@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { client, urlFor } from '../../sanity/client';
+import { urlFor } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECTS_QUERY } from '../../sanity/queries';
 import { Link } from 'react-router-dom';
 import { SectionHeader } from './SectionHeader';
@@ -18,7 +18,7 @@ export interface Project {
 
 export function ProjectCard({ project, index, className = '' }: { project: Project; index: number; className?: string }) {
   const number = String(index + 1).padStart(2, '0');
-  const year = project.publishedAt ? new Date(project.publishedAt).getFullYear() : null;
+  const year = project.publishedAt ? new Date(project.publishedAt).getUTCFullYear() : null;
   const meta = [year, project.platform].filter(Boolean).join(' // ');
 
   return (
@@ -85,13 +85,8 @@ export function ProjectCard({ project, index, className = '' }: { project: Proje
 }
 
 export function ProjectGrid() {
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  useEffect(() => {
-    client.fetch(PROJECTS_QUERY)
-      .then((data) => setProjects(data))
-      .catch(console.error);
-  }, []);
+  const { data } = useSanityQuery<Project[]>(PROJECTS_QUERY);
+  const projects = data ?? [];
 
   return (
     <section id="projects" className="py-8 md:py-12 bg-paper text-ink">

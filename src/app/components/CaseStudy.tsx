@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { client, urlFor } from '../../sanity/client';
+import { urlFor } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECT_BY_SLUG_QUERY, PROJECTS_QUERY } from '../../sanity/queries';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
@@ -23,6 +24,7 @@ interface ProjectDetail {
   platform?: string;
   tech?: string[]; // Original schema uses tags
   tags?: string[];
+  summary?: string;
   mainImage?: any;
   playStoreUrl?: string;
   appStoreUrl?: string;
@@ -53,35 +55,19 @@ interface ProjectSummary {
 
 export function CaseStudy() {
   const { slug } = useParams<{ slug: string }>();
-  const [project, setProject] = useState<ProjectDetail | null>(null);
-  const [allProjects, setAllProjects] = useState<ProjectSummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: projectData, loading } = useSanityQuery<ProjectDetail | null>(
+    PROJECT_BY_SLUG_QUERY,
+    { slug },
+    !!slug,
+  );
+  const project = projectData ?? null;
+  const { data: allProjectsData } = useSanityQuery<ProjectSummary[]>(PROJECTS_QUERY);
+  const allProjects = allProjectsData ?? [];
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [slideCount, setSlideCount] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
-
-  useEffect(() => {
-    if (slug) {
-      client.fetch(PROJECT_BY_SLUG_QUERY, { slug })
-        .then((data) => {
-          setProject(data);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.error(err);
-          setLoading(false);
-        });
-    }
-  }, [slug]);
-
-  // Fetch all projects for the sidebar
-  useEffect(() => {
-    client.fetch(PROJECTS_QUERY)
-      .then((data) => setAllProjects(data))
-      .catch(console.error);
-  }, []);
 
   // Carousel slide tracking
   useEffect(() => {
@@ -139,12 +125,14 @@ export function CaseStudy() {
   }
 
   const projectImageUrl = project.mainImage ? urlFor(project.mainImage).width(1200).url() : undefined;
+  const projectDescription =
+    project.summary || project.tags?.join(', ') || `Case study: ${project.title}`;
 
   return (
     <div className="bg-paper min-h-screen text-ink">
       <SEOHead
         title={`${project.title} — Knwar`}
-        description={project.tags?.join(', ') || `Case study: ${project.title}`}
+        description={projectDescription}
         canonicalPath={`/project/${slug}`}
         ogImage={projectImageUrl}
         ogType="article"
@@ -152,7 +140,7 @@ export function CaseStudy() {
       <StructuredData
         data={buildProjectSchema({
           title: project.title,
-          description: project.tags?.join(', ') || `Case study: ${project.title}`,
+          description: projectDescription,
           url: `https://knwar.com/project/${slug}`,
           techStack: project.tags,
           datePublished: project.publishedAt,
@@ -189,7 +177,7 @@ export function CaseStudy() {
               {project.publishedAt && (
                 <div>
                   <h3 className="font-mono text-[10px] tracking-[0.1em] text-ink-muted uppercase mb-2">Year</h3>
-                  <p className="font-mono text-sm">{new Date(project.publishedAt).getFullYear()}</p>
+                  <p className="font-mono text-sm">{new Date(project.publishedAt).getUTCFullYear()}</p>
                 </div>
               )}
               {(project.githubUrl || project.projectUrl) && (
