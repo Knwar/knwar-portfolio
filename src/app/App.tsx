@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation, matchRoutes } from 'react-router-dom';
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, Suspense } from 'react';
+import { lazyWithPreload } from './lazyWithPreload';
 import { Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
 import { ProjectGrid } from './components/ProjectGrid';
@@ -9,23 +10,20 @@ import { TechStack } from './components/TechStack';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 // Non-home routes are code-split so the homepage bundle stays small.
-//
-// lazyRoute() is React.lazy plus a preload() hook. Prerendering and hydration
-// both need the route's code to be loaded *before* React renders it (otherwise
-// the server would emit only the Suspense fallback, and the browser would
-// hydrate against a fallback). Once preload() has resolved, the wrapper
-// renders the real component directly, with no Suspense in between.
-function lazyRoute<P extends object>(load: () => Promise<React.ComponentType<P>>) {
-  let Loaded: React.ComponentType<P> | null = null;
-  let pending: Promise<unknown> | null = null;
-  const preload = () => (pending ??= load().then((c) => { Loaded = c; }));
-  const Lazy = lazy(() => preload().then(() => ({ default: Loaded! })));
-  const Route = (props: P) => (Loaded ? <Loaded {...props} /> : <Lazy {...(props as any)} />);
-  Route.preload = preload;
-  return Route;
-}
+// lazyRoute() (see lazyWithPreload.tsx) lets prerendering and hydration load a
+// route's code before React renders it.
+const lazyRoute = lazyWithPreload;
 
-const CaseStudy = lazyRoute(() => import('./components/CaseStudy').then((m) => m.CaseStudy));
+// The project page also needs its gallery chunk (embla carousel); fetch both in
+// parallel and have the gallery ready before the page renders or hydrates.
+const CaseStudy = lazyRoute(() =>
+  Promise.all([import('./components/CaseStudy'), import('./components/ProjectGallery')]).then(
+    async ([m]) => {
+      await m.ProjectGallery.preload();
+      return m.CaseStudy;
+    },
+  ),
+);
 const LogDetail = lazyRoute(() => import('./components/LogDetail').then((m) => m.LogDetail));
 const LogsIndex = lazyRoute(() => import('./components/LogsIndex').then((m) => m.LogsIndex));
 const AboutPage = lazyRoute(() => import('./components/AboutPage').then((m) => m.AboutPage));

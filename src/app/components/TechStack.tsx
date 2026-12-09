@@ -1,22 +1,23 @@
 import { SectionHeader } from './SectionHeader';
 
-// Icons in their official brand colors (simple-icons CDN defaults to brand color).
-// Dark-brand glyphs (e.g. Express, black) get an explicit light override for the dark bg.
+// Brand icons are SVG files served from the site (public/icons/tech, see the
+// README there), not an icon CDN. Files rather than inline SVG so their path
+// data (about 22 KB) stays out of the home page's JavaScript.
 const stack = [
-  { name: 'Flutter', src: 'https://cdn.simpleicons.org/flutter' },
-  { name: 'Dart', src: 'https://cdn.simpleicons.org/dart' },
-  { name: 'Swift', src: 'https://cdn.simpleicons.org/swift' },
-  { name: 'Node.js', src: 'https://cdn.simpleicons.org/nodedotjs' },
-  { name: 'Express', src: 'https://cdn.simpleicons.org/express/F2F2F2' },
-  { name: 'MySQL', src: 'https://cdn.simpleicons.org/mysql' },
-  { name: 'PostgreSQL', src: 'https://cdn.simpleicons.org/postgresql' },
-  { name: 'MongoDB', src: 'https://cdn.simpleicons.org/mongodb' },
-  { name: 'Firebase', src: 'https://cdn.simpleicons.org/firebase' },
-  { name: 'Supabase', src: 'https://cdn.simpleicons.org/supabase' },
-  { name: 'React', src: 'https://cdn.simpleicons.org/react' },
-  { name: 'Vue', src: 'https://cdn.simpleicons.org/vuedotjs' },
-  { name: 'AWS', src: 'https://api.iconify.design/mdi/aws.svg?color=%23FF9900' },
-  { name: 'Google Cloud', src: 'https://cdn.simpleicons.org/googlecloud' },
+  { name: 'Flutter', icon: 'flutter' },
+  { name: 'Dart', icon: 'dart' },
+  { name: 'Swift', icon: 'swift' },
+  { name: 'Node.js', icon: 'node-js' },
+  { name: 'Express', icon: 'express' },
+  { name: 'MySQL', icon: 'mysql' },
+  { name: 'PostgreSQL', icon: 'postgresql' },
+  { name: 'MongoDB', icon: 'mongodb' },
+  { name: 'Firebase', icon: 'firebase' },
+  { name: 'Supabase', icon: 'supabase' },
+  { name: 'React', icon: 'react' },
+  { name: 'Vue', icon: 'vue' },
+  { name: 'AWS', icon: 'aws' },
+  { name: 'Google Cloud', icon: 'google-cloud' },
 ];
 
 export function TechStack() {
@@ -33,16 +34,14 @@ export function TechStack() {
               className="group flex flex-col items-center justify-center gap-3"
             >
               <img
-                src={tech.src}
+                src={`/icons/tech/${tech.icon}.svg`}
                 alt=""
                 aria-hidden
                 width={64}
                 height={64}
                 loading="lazy"
+                decoding="async"
                 className="w-12 h-12 md:w-16 md:h-16 transition-transform duration-300 group-hover:scale-110"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
               />
               <span className="font-mono font-bold text-[11px] tracking-wider uppercase text-ink-muted group-hover:text-ink transition-colors text-center">
                 {tech.name}
