@@ -1,33 +1,28 @@
-import { useState, useEffect } from 'react';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
-import { client } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECTS_QUERY } from '../../sanity/queries';
-import { SEOHead } from './SEOHead';
+import { SEOHead, BASE_URL } from './SEOHead';
+import { CollectionLd } from './StructuredData';
 import { ProjectCard, Project } from './ProjectGrid';
 
-export function ProjectsIndex() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+const PAGE_TITLE = 'Projects — Shipped Apps & Case Studies | Knwar';
 
-  useEffect(() => {
-    client.fetch(PROJECTS_QUERY)
-      .then((data) => {
-        setProjects(data);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error('Sanity fetch error:', error);
-        setLoading(false);
-      });
-  }, []);
+export function ProjectsIndex() {
+  const { data, loading } = useSanityQuery<Project[]>(PROJECTS_QUERY);
+  const projects = data ?? [];
 
   return (
     <>
       <SEOHead
-        title="Projects — Shipped Apps & Case Studies | Knwar"
+        title={PAGE_TITLE}
         description="All shipped projects and case studies — Flutter, Swift and full-stack apps built by Knwar."
         canonicalPath="/projects"
+      />
+      <CollectionLd
+        name={PAGE_TITLE}
+        url={`${BASE_URL}/projects`}
+        items={projects.map((p) => ({ name: p.title, url: `${BASE_URL}/project/${p.slug}` }))}
       />
       <header>
         <Navigation />
@@ -52,7 +47,13 @@ export function ProjectsIndex() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {projects.map((project, i) => (
-                <ProjectCard key={project._id} project={project} index={i} />
+                <ProjectCard
+                  key={project._id}
+                  project={project}
+                  index={i}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  priority={i === 0}
+                />
               ))}
             </div>
           )}

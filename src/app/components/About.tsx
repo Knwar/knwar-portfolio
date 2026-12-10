@@ -10,8 +10,14 @@ export function About() {
           {/* Portrait + quick specs */}
           <div className="md:col-span-4">
             <img
-              src="/about-portrait.jpg"
+              src="/images/about-portrait-800.webp"
+              srcSet="/images/about-portrait-400.webp 400w, /images/about-portrait-800.webp 800w"
+              sizes="(min-width: 768px) 400px, 100vw"
+              width={800}
+              height={1000}
               alt="Knwar — Mobile Developer"
+              loading="lazy"
+              decoding="async"
               className="w-full border border-hairline object-cover grayscale hover:grayscale-0 transition-all duration-500"
               style={{ aspectRatio: '4 / 5' }}
             />
@@ -41,7 +47,7 @@ export function About() {
           {/* Copy */}
           <div className="md:col-span-7 md:col-start-6">
             <p className="font-sans text-xl md:text-2xl leading-relaxed text-ink mb-6">
-              Twelve years in the trenches of mobile development. Flutter is my
+              12+ years in the trenches of mobile development. Flutter is my
               weapon of choice — one codebase, two platforms,{' '}
               <span className="text-ink-muted">zero compromise on speed or design.</span>
             </p>
