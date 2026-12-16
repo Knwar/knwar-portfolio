@@ -4,6 +4,7 @@ studio-knwar-portfolio/
 
 # Build output
 dist/
+.ssr/
 
 # Environment
 .env

@@ -1,20 +1,21 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { client, urlFor } from '../../sanity/client';
+import { urlFor, sanityImg } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECT_BY_SLUG_QUERY, PROJECTS_QUERY } from '../../sanity/queries';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
 import { PortableText } from '@portabletext/react';
-import { SEOHead } from './SEOHead';
-import { StructuredData, buildProjectSchema } from './StructuredData';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext,
-  type CarouselApi,
-} from './ui/carousel';
+import { SEOHead, BASE_URL } from './SEOHead';
+import { SoftwareAppLd, BreadcrumbLd } from './StructuredData';
+import { lazyWithPreload } from '../lazyWithPreload';
+
+// The screenshot carousel (embla) is its own chunk. App.tsx preloads it together
+// with this page, so prerendering and hydration render it directly; the
+// Suspense fallback below only shows if that preload failed.
+export const ProjectGallery = lazyWithPreload(() =>
+  import('./ProjectGallery').then((m) => m.ProjectGallery),
+);
 
 interface ProjectDetail {
   _id: string;
@@ -23,6 +24,7 @@ interface ProjectDetail {
   platform?: string;
   tech?: string[]; // Original schema uses tags
   tags?: string[];
+  summary?: string;
   mainImage?: any;
   playStoreUrl?: string;
   appStoreUrl?: string;
@@ -53,50 +55,16 @@ interface ProjectSummary {
 
 export function CaseStudy() {
   const { slug } = useParams<{ slug: string }>();
-  const [project, setProject] = useState<ProjectDetail | null>(null);
-  const [allProjects, setAllProjects] = useState<ProjectSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [slideCount, setSlideCount] = useState(0);
+  const { data: projectData, loading } = useSanityQuery<ProjectDetail | null>(
+    PROJECT_BY_SLUG_QUERY,
+    { slug },
+    !!slug,
+  );
+  const project = projectData ?? null;
+  const { data: allProjectsData } = useSanityQuery<ProjectSummary[]>(PROJECTS_QUERY);
+  const allProjects = allProjectsData ?? [];
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
-
-  useEffect(() => {
-    if (slug) {
-      client.fetch(PROJECT_BY_SLUG_QUERY, { slug })
-        .then((data) => {
-          setProject(data);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.error(err);
-          setLoading(false);
-        });
-    }
-  }, [slug]);
-
-  // Fetch all projects for the sidebar
-  useEffect(() => {
-    client.fetch(PROJECTS_QUERY)
-      .then((data) => setAllProjects(data))
-      .catch(console.error);
-  }, []);
-
-  // Carousel slide tracking
-  useEffect(() => {
-    if (!carouselApi) return;
-    setSlideCount(carouselApi.scrollSnapList().length);
-    setCurrentSlide(carouselApi.selectedScrollSnap());
-
-    const onSelect = () => {
-      setCurrentSlide(carouselApi.selectedScrollSnap());
-    };
-    carouselApi.on('select', onSelect);
-    return () => {
-      carouselApi.off('select', onSelect);
-    };
-  }, [carouselApi]);
 
   // Lightbox keyboard navigation
   useEffect(() => {
@@ -139,25 +107,33 @@ export function CaseStudy() {
   }
 
   const projectImageUrl = project.mainImage ? urlFor(project.mainImage).width(1200).url() : undefined;
+  const projectDescription =
+    project.summary || project.tags?.join(', ') || `Case study: ${project.title}`;
+  const projectUrl = `${BASE_URL}/project/${slug}`;
 
   return (
     <div className="bg-paper min-h-screen text-ink">
       <SEOHead
         title={`${project.title} — Knwar`}
-        description={project.tags?.join(', ') || `Case study: ${project.title}`}
+        description={projectDescription}
         canonicalPath={`/project/${slug}`}
         ogImage={projectImageUrl}
         ogType="article"
       />
-      <StructuredData
-        data={buildProjectSchema({
-          title: project.title,
-          description: project.tags?.join(', ') || `Case study: ${project.title}`,
-          url: `https://knwar.com/project/${slug}`,
-          techStack: project.tags,
-          datePublished: project.publishedAt,
-          image: projectImageUrl,
-        })}
+      <SoftwareAppLd
+        name={project.title}
+        description={projectDescription}
+        url={projectUrl}
+        operatingSystem={project.platform}
+        image={projectImageUrl}
+        datePublished={project.publishedAt}
+      />
+      <BreadcrumbLd
+        items={[
+          { name: 'Home', url: `${BASE_URL}/` },
+          { name: 'Projects', url: `${BASE_URL}/projects` },
+          { name: project.title, url: projectUrl },
+        ]}
       />
       <header>
         <Navigation />
@@ -189,7 +165,7 @@ export function CaseStudy() {
               {project.publishedAt && (
                 <div>
                   <h3 className="font-mono text-[10px] tracking-[0.1em] text-ink-muted uppercase mb-2">Year</h3>
-                  <p className="font-mono text-sm">{new Date(project.publishedAt).getFullYear()}</p>
+                  <p className="font-mono text-sm">{new Date(project.publishedAt).getUTCFullYear()}</p>
                 </div>
               )}
               {(project.githubUrl || project.projectUrl) && (
@@ -248,66 +224,9 @@ export function CaseStudy() {
           <div className="mb-12">
             <h3 className="font-mono text-[10px] tracking-[0.1em] text-ink-muted uppercase mb-5">Preview</h3>
             {project.gallery && project.gallery.length > 0 ? (
-              <div className="relative">
-                <Carousel
-                  setApi={setCarouselApi}
-                  opts={{
-                    align: 'start',
-                    loop: false,
-                    dragFree: true,
-                  }}
-                  className="w-full"
-                >
-                  <CarouselContent className="-ml-3 md:-ml-4">
-                    {project.gallery.map((img: any, i: number) => (
-                      <CarouselItem
-                        key={i}
-                        className="pl-3 md:pl-4 basis-[55%] sm:basis-[40%] md:basis-[30%] lg:basis-[22%]"
-                      >
-                        <button
-                          onClick={() => openLightbox(i)}
-                          className="block w-full group cursor-zoom-in focus:outline-none"
-                        >
-                          <div className="relative overflow-hidden border border-hairline bg-paper-2 transition-colors duration-300 group-hover:border-ink">
-                            <img
-                              src={urlFor(img).width(540).quality(85).url()}
-                              alt={`${project.title} screenshot ${i + 1}`}
-                              className="w-full h-auto object-contain aspect-[9/20]"
-                              loading={i === 0 ? 'eager' : 'lazy'}
-                            />
-                          </div>
-                        </button>
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-
-                  {/* Navigation arrows — positioned outside the carousel */}
-                  <CarouselPrevious className="hidden md:inline-flex -left-5 size-10 rounded-none border-hairline bg-paper shadow-none hover:bg-ink hover:text-paper transition-colors" />
-                  <CarouselNext className="hidden md:inline-flex -right-5 size-10 rounded-none border-hairline bg-paper shadow-none hover:bg-ink hover:text-paper transition-colors" />
-                </Carousel>
-
-                {/* Dot indicators */}
-                {slideCount > 1 && (
-                  <div className="flex justify-center gap-1.5 mt-5">
-                    {Array.from({ length: slideCount }).map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => carouselApi?.scrollTo(i)}
-                        className={`transition-all duration-300 ${i === currentSlide
-                          ? 'w-6 h-1.5 bg-ink'
-                          : 'w-1.5 h-1.5 bg-hairline hover:bg-ink-faint'
-                          }`}
-                        aria-label={`Go to slide ${i + 1}`}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {/* Slide counter */}
-                <p className="text-center font-mono text-xs text-ink-faint mt-3">
-                  {currentSlide + 1} / {project.gallery.length}
-                </p>
-              </div>
+              <Suspense fallback={<div className="w-full aspect-[9/4] bg-paper-2" />}>
+                <ProjectGallery title={project.title} gallery={project.gallery} onOpen={openLightbox} />
+              </Suspense>
             ) : (
               <div className="w-full aspect-video bg-paper-2 border border-dashed border-hairline flex items-center justify-center">
                 <p className="font-mono text-ink-faint">No Gallery Images</p>
@@ -418,9 +337,10 @@ export function CaseStudy() {
             onClick={(e) => e.stopPropagation()}
           >
             <img
-              src={urlFor(project.gallery[lightboxIndex]).width(1600).quality(90).url()}
+              {...sanityImg(project.gallery[lightboxIndex], { widths: [800, 1600], quality: 90 })}
+              sizes="100vw"
               alt={`${project.title} screenshot ${lightboxIndex + 1}`}
-              className="max-w-full max-h-[85vh] object-contain shadow-2xl animate-[fadeIn_0.2s_ease-out]"
+              className="w-auto h-auto max-w-full max-h-[85vh] object-contain shadow-2xl animate-[fadeIn_0.2s_ease-out]"
             />
           </div>
 

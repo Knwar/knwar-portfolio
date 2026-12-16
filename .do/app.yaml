@@ -1,0 +1,18 @@
+# UNVERIFIED: compare with the DO dashboard before applying
+#
+# FRAGMENT, not a whole app spec. Merge this static_sites entry into the
+# current spec from the DigitalOcean dashboard (or `doctl apps spec get`);
+# keep the dashboard's name, region, github repo/branch and any other fields.
+# Never apply this file as is, and never deploy from it.
+#
+# catchall_document serves dist/404.html with HTTP 200 for unknown URLs, so a
+# log or project published in Sanity after the last deploy still opens (the
+# browser bundle renders it from fresh data). NotFound sets noindex, so the
+# fallback page stays out of search results. Do NOT add error_document here:
+# DO allows only one of the two, and the real-404 change ships later together
+# with the rebuild-on-publish hook (tech spec ADR-3).
+static_sites:
+  - name: knwar-portfolio
+    build_command: npm run build
+    output_dir: dist
+    catchall_document: 404.html

@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { client } from '../../sanity/client';
+import { useMemo } from 'react';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
+import { formatLogDate } from '../../sanity/format';
 import { POSTS_QUERY } from '../../sanity/queries';
 import { Link } from 'react-router-dom';
 import { SectionHeader } from './SectionHeader';
@@ -14,23 +15,19 @@ interface LogEntry {
 }
 
 export function Logs() {
-  const [logs, setLogs] = useState<LogEntry[]>([]);
-
-  useEffect(() => {
-    client.fetch(POSTS_QUERY)
-      .then((data) => {
-        const mappedLogs = data.map((post: any) => ({
-          _id: post._id,
-          date: post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-CA').replace(/-/g, '.') : '',
-          title: post.title,
-          type: post.type ? post.type.toUpperCase() : 'ARTICLE',
-          slug: post.slug,
-          category: post.category
-        }));
-        setLogs(mappedLogs);
-      })
-      .catch(console.error);
-  }, []);
+  const { data } = useSanityQuery<any[]>(POSTS_QUERY);
+  const logs: LogEntry[] = useMemo(
+    () =>
+      (data ?? []).map((post: any) => ({
+        _id: post._id,
+        date: formatLogDate(post.publishedAt),
+        title: post.title,
+        type: post.type ? post.type.toUpperCase() : 'ARTICLE',
+        slug: post.slug,
+        category: post.category,
+      })),
+    [data],
+  );
 
   return (
     <section id="logs" className="py-8 md:py-12 bg-paper text-ink">

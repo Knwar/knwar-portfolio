@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { client } from '../../sanity/client';
+import { useSanityQuery } from '../../sanity/useSanityQuery';
 import { PROJECT_LEGAL_QUERY } from '../../sanity/queries';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
@@ -23,7 +22,8 @@ const PAGE_TYPES: Record<string, { field: keyof Pick<ProjectLegalData, 'privacyP
 
 const ptComponents = {
   block: {
-    h1: ({ children }: any) => <h1 className="text-3xl font-bold mt-10 mb-4 font-mono">{children}</h1>,
+    // Content h1s render as h2: the page title is the page's only h1.
+    h1: ({ children }: any) => <h2 className="text-3xl font-bold mt-10 mb-4 font-mono">{children}</h2>,
     h2: ({ children }: any) => <h2 className="text-2xl font-bold mt-8 mb-4 font-mono">{children}</h2>,
     h3: ({ children }: any) => <h3 className="text-xl font-bold mt-6 mb-3 font-mono">{children}</h3>,
     h4: ({ children }: any) => <h4 className="text-lg font-bold mt-5 mb-2 font-mono">{children}</h4>,
@@ -56,26 +56,13 @@ const ptComponents = {
 
 export function ProjectLegalPage() {
   const { slug, pageType } = useParams<{ slug: string; pageType: string }>();
-  const [data, setData] = useState<ProjectLegalData | null>(null);
-  const [loading, setLoading] = useState(true);
-
   const pageConfig = pageType ? PAGE_TYPES[pageType] : undefined;
-
-  useEffect(() => {
-    if (slug && pageConfig) {
-      client.fetch(PROJECT_LEGAL_QUERY, { slug })
-        .then((result) => {
-          setData(result);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.error(err);
-          setLoading(false);
-        });
-    } else {
-      setLoading(false);
-    }
-  }, [slug, pageConfig]);
+  const { data: legalData, loading } = useSanityQuery<ProjectLegalData | null>(
+    PROJECT_LEGAL_QUERY,
+    { slug },
+    !!(slug && pageConfig),
+  );
+  const data = legalData ?? null;
 
   // Invalid page type (not privacy-policy or terms-of-use)
   if (!pageConfig) {
