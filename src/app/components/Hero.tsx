@@ -45,19 +45,20 @@ export function Hero() {
 
         {/* Sub copy */}
         <p className="font-sans text-base md:text-lg leading-relaxed text-ink-muted max-w-2xl mx-auto mt-8">
-          Mobile developer. 12+ years of Flutter, Swift and full-stack work —
-          shipped, not shelved. I build in public and break down exactly how.
+          12+ years building mobile and full-stack products — from blank repo to
+          App Store. Flutter, Swift, AI and the backend to back it up. I ship
+          real things, and document exactly how.
         </p>
 
         {/* CTA row */}
         <div className="flex flex-wrap justify-center items-center gap-3 mt-10">
-          <YouTubeCTA />
           <button
             onClick={handleMyProjects}
-            className="inline-flex items-center gap-2 px-5 py-2.5 border border-ink font-mono text-xs tracking-wider uppercase hover:bg-ink hover:text-paper transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-paper font-mono text-xs tracking-wider uppercase hover:bg-brand hover:text-white transition-colors"
           >
             View work ↓
           </button>
+          <YouTubeCTA />
         </div>
       </div>
     </section>

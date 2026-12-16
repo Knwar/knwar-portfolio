@@ -66,6 +66,7 @@
     "vaul": "1.1.2"
   },
   "devDependencies": {
+    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "4.7.0",
     "tailwindcss": "4.3.5",

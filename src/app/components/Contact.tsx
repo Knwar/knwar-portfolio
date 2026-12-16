@@ -9,7 +9,7 @@ export function Contact() {
 
         <p className="font-mono text-[11px] tracking-[0.15em] uppercase text-ink-muted mb-6">
           <span className="inline-block w-1.5 h-1.5 bg-brand mr-2 align-middle" />
-          Booking freelance + consulting — or just come watch me build.
+          Have a product to build or a team to strengthen? Let's talk — or just come watch me build.
         </p>
 
         {/* Giant email */}

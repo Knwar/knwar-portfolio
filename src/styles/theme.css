@@ -25,6 +25,16 @@
   }
 }
 
+/* Article: let figures/code/cover break out wider than the prose measure */
+@utility breakout {
+  width: 100%;
+}
+
+/* Heading anchor offset so TOC jumps clear the fixed nav + progress bar */
+@utility anchor-offset {
+  scroll-margin-top: 96px;
+}
+
 :root {
   --font-size: 16px;
   --background: #ffffff;

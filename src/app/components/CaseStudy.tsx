@@ -259,33 +259,48 @@ export function CaseStudy() {
 
               {/* Full Description / Body */}
               {project.description && (
-                <div className="max-w-3xl prose font-sans">
+                <div className="max-w-3xl prose prose-invert font-sans prose-headings:text-ink prose-a:text-brand prose-strong:text-ink prose-code:text-ink prose-code:before:content-none prose-code:after:content-none">
                   <PortableText value={project.description} />
                 </div>
               )}
             </div>
 
-            {/* Right Column — Other Projects index list (20%) */}
+            {/* Right Column — Other Projects cards (20%) */}
             <aside className="lg:w-[20%] flex-shrink-0">
               <div className="lg:sticky lg:top-32">
                 <h3 className="font-mono text-[10px] tracking-[0.1em] text-ink-muted uppercase mb-4">
                   Other Projects
                 </h3>
 
-                <div className="border-t border-hairline">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-4">
                   {allProjects
                     .filter((p) => p.slug !== slug)
-                    .map((p, i) => (
+                    .map((p) => (
                       <Link
                         key={p._id}
                         to={`/project/${p.slug}`}
-                        className="flex items-baseline justify-between gap-3 border-b border-hairline py-2.5 font-mono text-xs group hover:text-brand transition-colors"
+                        className="group block border border-hairline hover:border-ink transition-colors"
                       >
-                        <span className="truncate">
-                          <span className="text-ink-faint mr-2">{String(i + 1).padStart(2, '0')}</span>
-                          {p.title}
-                        </span>
-                        <span className="flex-shrink-0">↗</span>
+                        <div className="aspect-[4/3] overflow-hidden bg-paper-2">
+                          {p.mainImage && (
+                            <img
+                              src={urlFor(p.mainImage).width(480).height(360).url()}
+                              alt={p.title}
+                              loading="lazy"
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          )}
+                        </div>
+                        <div className="p-3">
+                          <p className="font-display uppercase tracking-tight leading-tight text-sm group-hover:text-brand transition-colors">
+                            {p.title}
+                          </p>
+                          {p.tags && p.tags.length > 0 && (
+                            <p className="font-mono text-[10px] tracking-wider uppercase text-ink-faint mt-1.5">
+                              {p.tags.join(' · ')}
+                            </p>
+                          )}
+                        </div>
                       </Link>
                     ))}
                 </div>

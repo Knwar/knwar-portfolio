@@ -1,5 +1,5 @@
 import { createClient } from '@sanity/client';
-import imageUrlBuilder from '@sanity/image-url';
+import { createImageUrlBuilder } from '@sanity/image-url';
 
 // SANITY_API_HOST is only read by Node (the build); it lets the build be
 // tested against a stand-in server. It is never set in the browser.
@@ -14,7 +14,7 @@ export const client = createClient({
     ...(apiHostOverride ? { apiHost: apiHostOverride, useProjectHostname: false } : {}),
 });
 
-const builder = imageUrlBuilder(client);
+const builder = createImageUrlBuilder(client);
 
 export function urlFor(source: any) {
     return builder.image(source);
