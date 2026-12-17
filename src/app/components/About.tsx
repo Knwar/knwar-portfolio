@@ -78,7 +78,9 @@ export function About() {
               <p>
                 Lately, that means going deep on AI — wiring LLMs into mobile
                 workflows, testing what's hype and what ships, and documenting all
-                of it in public. If you build software, you'll feel at home here.
+                of it in public. If you're building a product or growing a team,
+                that's the engineer I am to work with: fast, honest about the
+                tradeoffs, and focused on what actually ships.
               </p>
             </div>
           </div>

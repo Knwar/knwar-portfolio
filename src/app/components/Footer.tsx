@@ -64,6 +64,10 @@ export function Footer() {
             <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-ink-muted">
               Engineered in Punjab, IN
             </p>
+            <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-ink-muted mt-1.5">
+              <span className="inline-block w-1.5 h-1.5 bg-brand mr-1.5 align-middle" />
+              Available for projects &amp; roles
+            </p>
           </div>
 
           {/* Index */}
@@ -125,7 +129,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-hairline mt-10 pt-5 pb-6">
           <p className="text-center font-mono text-[10px] tracking-[0.15em] uppercase text-ink-muted">
-            © 2026 Knwar — <span className="inline-block w-1.5 h-1.5 bg-brand align-middle mr-1" />All systems operational
+            © 2026 Knwar
           </p>
         </div>
       </div>
