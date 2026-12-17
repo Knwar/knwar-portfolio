@@ -1,0 +1,100 @@
+/* Mini Knwar motion. Everything here switches off under prefers-reduced-motion. */
+
+.mini-avatar {
+  transform-origin: 50% 100%;
+  animation: mini-breathe 3.2s ease-in-out infinite;
+  cursor: pointer;
+}
+.mini-avatar:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 4px; }
+.mini-avatar.mood-excited { animation: mini-bounce 0.6s ease-in-out infinite; }
+.mini-avatar.mood-happy,
+.mini-avatar.mood-talking { animation: mini-nod 0.9s ease-in-out infinite; }
+.mini-avatar.mood-thinking { animation: mini-tilt 1.6s ease-in-out infinite; }
+.mini-avatar.mood-surprised { animation: mini-hop 0.4s ease-out; }
+.mini-avatar.mood-dizzy { animation: mini-spin 0.8s ease-in-out 2; }
+.mini-avatar.mood-sleeping { animation: mini-breathe 5s ease-in-out infinite; filter: brightness(0.75); }
+
+/* Whole-body moves (inner wrapper, so they stack with the mood animation) */
+.mini-body { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.mini-body > svg { transform-origin: 50% 100%; }
+.mini-walk > svg { animation: mini-step 0.34s steps(2) infinite; }
+.mini-jump > svg { animation: mini-jump 0.65s ease-out; }
+.mini-flap > svg { animation: mini-flap 0.12s linear infinite; }
+.mini-duck > svg { animation: mini-duck 1.3s ease-out; }
+.mini-rocket > svg { animation: mini-shake 0.08s linear infinite; }
+
+/* Parts (SVG groups) */
+.mini-avatar svg g { transform-box: fill-box; }
+.mini-wave { transform-origin: 50% 100%; animation: mini-wave 0.35s ease-in-out infinite alternate; }
+.mini-typing-hands { animation: mini-type 0.18s steps(2) infinite; }
+.mini-sip { transform-origin: 50% 100%; animation: mini-sip 2.1s ease-in-out infinite; }
+.mini-steam { animation: mini-steam 1.4s ease-in-out infinite; }
+.mini-code { animation: mini-code 0.9s steps(3) infinite; }
+.mini-screen { animation: mini-glow 1.6s ease-in-out infinite; }
+.mini-juggle { transform-origin: 50% 50%; animation: mini-juggle 0.9s cubic-bezier(.4,0,.6,1) infinite; }
+.mini-flame { transform-origin: 50% 0%; animation: mini-flame 0.09s linear infinite alternate; }
+
+.mini-tag { animation: mini-pop 0.22s ease-out; }
+.mini-tag-nudge { animation: mini-pop 0.22s ease-out, mini-nudge 6s ease-in-out 1.5s infinite; }
+.mini-tag::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  margin-top: -5px;
+  border: 5px solid transparent;
+}
+.mini-tag[style*='right']::after { right: -10px; border-left-color: var(--color-brand); }
+.mini-tag[style*='left']::after { left: -10px; border-right-color: var(--color-brand); }
+
+.mini-zzz { animation: mini-float 2.4s ease-in-out infinite; }
+
+.mini-bubble { animation: mini-pop 0.22s ease-out; }
+.mini-bubble::after {
+  content: '';
+  position: absolute;
+  border: 6px solid transparent;
+}
+.mini-bubble-above::after { right: 22px; bottom: -6px; border-top-color: var(--color-ink); border-bottom: 0; }
+.mini-bubble-right::after { left: -6px; top: 14px; border-right-color: var(--color-ink); border-left: 0; }
+
+.mini-panel { animation: mini-rise 0.2s ease-out; }
+
+.mini-typing span {
+  width: 6px;
+  height: 6px;
+  background: var(--color-ink-muted);
+  animation: mini-dot 1s ease-in-out infinite;
+}
+.mini-typing span:nth-child(2) { animation-delay: 0.15s; }
+.mini-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes mini-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.02); } }
+@keyframes mini-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+@keyframes mini-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes mini-nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
+@keyframes mini-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(5deg); } }
+@keyframes mini-spin { 0% { transform: rotate(0); } 30% { transform: rotate(-14deg); } 60% { transform: rotate(14deg); } 100% { transform: rotate(0); } }
+@keyframes mini-step { 0% { transform: translateY(0); } 100% { transform: translateY(-3px); } }
+@keyframes mini-jump { 0% { transform: scale(1.1, 0.85); } 30% { transform: translateY(-18px) scale(0.92, 1.1); } 75% { transform: scale(1.08, 0.9); } 100% { transform: none; } }
+@keyframes mini-flap { 0% { transform: skewX(0); } 50% { transform: skewX(-4deg) translateX(-1px); } 100% { transform: skewX(0); } }
+@keyframes mini-duck { 0% { transform: scale(1.1, 0.7); } 70% { transform: scale(1.1, 0.7); } 100% { transform: none; } }
+@keyframes mini-shake { 0% { transform: translateX(-1px); } 100% { transform: translateX(1px); } }
+@keyframes mini-wave { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
+@keyframes mini-type { 0% { transform: translateY(0); } 100% { transform: translateY(-0.6px); } }
+@keyframes mini-sip { 0%, 55%, 100% { transform: translate(0, 0) rotate(0); } 70%, 85% { transform: translate(-3px, -2px) rotate(-20deg); } }
+@keyframes mini-steam { 0%, 100% { opacity: 0.2; transform: translateY(0); } 50% { opacity: 0.9; transform: translateY(-1.5px); } }
+@keyframes mini-code { 0% { opacity: 1; } 50% { opacity: 0.55; } 100% { opacity: 0.9; } }
+@keyframes mini-glow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes mini-juggle { 0%, 100% { transform: translate(-3px, 2px) rotate(-20deg); } 50% { transform: translate(3px, -3px) rotate(200deg); } }
+@keyframes mini-flame { from { transform: scaleY(0.7); opacity: 0.8; } to { transform: scaleY(1.15); opacity: 1; } }
+@keyframes mini-nudge { 0%, 88%, 100% { transform: translateX(0); } 91% { transform: translateX(-4px); } 94% { transform: translateX(2px); } 97% { transform: translateX(-2px); } }
+@keyframes mini-float { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-6px); opacity: 1; } }
+@keyframes mini-pop { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes mini-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes mini-dot { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-avatar, .mini-avatar[class*='mood-'],
+  .mini-body > svg, .mini-avatar svg g,
+  .mini-zzz, .mini-bubble, .mini-panel, .mini-tag, .mini-tag-nudge, .mini-typing span { animation: none !important; }
+}
